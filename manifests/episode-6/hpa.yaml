@@ -1,0 +1,31 @@
+# HPA Horizontal Pod AutoSacaling
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+   name: django-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: django-deployment
+
+  minReplicas: 2
+  maxReplicas: 5
+
+  metrics:
+    - type: Resource 
+      resource: 
+        name: cpu 
+        target: 
+          type: Utilization
+          averageUtilization: 50
+
+# **** Probléme sans HPA ****
+# - trafic normal => 3 pods suffisent 
+# - trafix x 10 => 3 pods saturent, app lente 
+# - trafic retombe => 3 pods gaspillent des ressources
+
+# **** Avec HPA ****
+# Trafic normal => k8s maintient 2 pods minimum
+# trafic monte =>  k8s ajoute des pods automatiquement jusqu'a 5 pods 
+# trafic retombe => k8s supprime les pods en trop 
